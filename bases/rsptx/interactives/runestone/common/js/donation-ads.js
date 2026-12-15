@@ -249,7 +249,8 @@ function placeInlineAd() {
 
 /** Show a donation appeal, if this course or page asks for one. */
 export function placeAdCopy() {
-    if (!shouldShowAd()) {
+    // EiPE bundle: no donation appeal inside an iframe question.
+    if (window.parent !== window || !shouldShowAd()) {
         return;
     }
     let topOfPage =

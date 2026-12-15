@@ -128,6 +128,23 @@ export default class RunestoneBase {
         if (this.graderactive) {
             return;
         }
+        // EiPE bundle: inside an iframe question, the parent page's SpliceWrapper owns
+        // the score, because only it knows the assignment and the wrapper's id.
+        if (eventInfo.event === "unittest" && window.parent !== window) {
+            const match = /^percent:([\d.]+):/.exec(eventInfo.act);
+            // A page can scale the credit for a run, e.g. EiPE gives part credit
+            // for code written from a line-by-line explanation.
+            const credit = this.spliceCredit ?? 1;
+            window.parent.postMessage(
+                {
+                    subject: "SPLICE.reportScoreAndState",
+                    score: match ? (credit * Number(match[1])) / 100 : 0,
+                    state: { act: eventInfo.act, inner_div_id: eventInfo.div_id },
+                },
+                "*",
+            );
+            return;
+        }
         let post_return;
         eventInfo.course_name = eBookConfig.course;
         eventInfo.clientLoginStatus = eBookConfig.isLoggedIn;
